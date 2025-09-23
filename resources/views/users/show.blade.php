@@ -3,7 +3,34 @@
 @section('title', $user->name . "'s Profile")
 
 @section('content')
+
+		<!-- Icon Font CSS -->
+		<link rel="stylesheet" href="assets/css/font-awesome.min.css">
+		<link rel="stylesheet" href="assets/css/icofont.css">
+		<link rel="stylesheet" href="assets/css/material-design-iconic-font.min.css">
+
+		<!-- Plugins CSS -->
+		<link rel="stylesheet" href="assets/css/bootstrap.min.css">
+		<link rel="stylesheet" href="assets/css/animate.css">
+		<link rel="stylesheet" href="assets/css/owl.carousel.min.css">
+		<link rel="stylesheet" href="assets/css/owl.theme.default.min.css">
+		<link rel="stylesheet" href="assets/css/magnific-popup.css">
+		<link rel="stylesheet" href="assets/css/shortcode/shortcodes.css">
+
+		<!-- Main Style CSS -->
+		<link rel="stylesheet" href="assets/css/style.css">
+		<link rel="stylesheet" href="assets/css/responsive.css">
+
+
 <div class="container py-5">
+
+    {{-- ✅ Success Message --}}
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
     {{-- Back Button --}}
     <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary rounded-pill mb-4 d-inline-flex align-items-center">
@@ -22,13 +49,12 @@
                 <p class="text-muted mb-3">{{ $user->bio ?? 'This user has no bio yet.' }}</p>
 
                 @auth
-    @if(Auth::id() === $user->id)
-        <a href="{{ route('users.edit', $user) }}" class="btn btn-outline-primary rounded-pill mt-3">
-            <i class="bi bi-pencil-square me-2"></i> Edit Profile
-        </a>
-    @endif
-@endauth
-
+                    @if(Auth::id() === $user->id)
+                        <a href="{{ route('users.edit', $user) }}" class="btn btn-outline-primary rounded-pill mt-3">
+                            <i class="bi bi-pencil-square me-2"></i> Edit Profile
+                        </a>
+                    @endif
+                @endauth
 
                 <div class="d-flex justify-content-center gap-3 mt-3">
                     <span class="badge bg-primary">Posts: {{ $user->posts()->count() }}</span>
@@ -47,7 +73,7 @@
                         <div class="col-md-12">
                             <div class="card shadow-sm border-0 rounded-4 card-custom overflow-hidden h-100">
                                 <div class="row g-0">
-                                    {{-- Optional Thumbnail --}}
+                                    {{-- Thumbnail --}}
                                     <div class="col-md-4">
                                         <img src="https://picsum.photos/seed/{{ $post->id }}/400/250" 
                                              class="img-fluid post-img" alt="Post image">
@@ -71,7 +97,25 @@
                                                 </span>
                                             </div>
 
-                                            <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-primary mt-auto rounded-pill px-3">
+                                            {{-- Edit/Delete only if owner --}}
+                                            @auth
+                                                @if(Auth::id() === $user->id)
+                                                    <div class="d-flex gap-2 mt-2">
+                                                        <a href="{{ route('posts.edit', $post) }}" class="btn btn-sm btn-warning rounded-pill px-3">Edit</a>
+
+                                                        <form action="{{ route('posts.destroy', $post) }}" method="POST" class="d-inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-sm btn-danger rounded-pill px-3"
+                                                                onclick="return confirm('Are you sure you want to delete this post?')">
+                                                                Delete
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                @endif
+                                            @endauth
+
+                                            <a href="{{ route('posts.show', $post) }}" class="btn btn-outline-primary mt-3 rounded-pill px-3">
                                                 Read More →
                                             </a>
                                         </div>
@@ -92,56 +136,4 @@
         </div>
     </div>
 </div>
-
-{{-- Custom CSS --}}
-@push('styles')
-<style>
-    .profile-avatar {
-        width: 150px;
-        height: 150px;
-        object-fit: cover;
-        border: 4px solid #667eea;
-        transition: 0.3s;
-    }
-    .profile-avatar:hover {
-        transform: scale(1.05);
-        box-shadow: 0 0 15px rgba(0,0,0,0.3);
-    }
-
-    .card-custom {
-        transition: 0.3s;
-    }
-    .card-custom:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-    }
-
-    .post-img {
-        height: 100%;
-        width: 100%;
-        object-fit: cover;
-        transition: 0.3s;
-    }
-    .post-img:hover {
-        transform: scale(1.05);
-    }
-
-    .hover-primary:hover {
-        color: #667eea !important;
-    }
-
-    .btn-outline-primary:hover {
-        background: #667eea;
-        color: #fff;
-        border-color: #667eea;
-    }
-
-    @media(max-width:768px) {
-        .post-img {
-            height: 200px;
-        }
-    }
-</style>
-@endpush
-
 @endsection

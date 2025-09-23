@@ -9,11 +9,30 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LikeController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ContactController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
 */
+
+
+
+
+
+
+
+
+Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+
+// Categories Page
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+
+// Contact Page
+Route::get('/contact', [ContactController::class, 'showForm'])->name('contact.show');
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
+
 Route::get('/activity', [UserController::class, 'activity'])->name('user.activity')->middleware('auth');
 
 
@@ -53,9 +72,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/posts/{post}/like', [LikeController::class, 'likePost'])->name('posts.like');
     Route::post('/posts/{post}/dislike', [LikeController::class, 'dislikePost'])->name('posts.dislike');
 
-    Route::post('/comments/{comment}/like', [LikeController::class, 'likeComment'])->name('comments.like');
+    // Route::post('/comments/{comment}/like', [LikeController::class, 'likeComment'])->name('comments.like');
+
     Route::post('/comments/{comment}/dislike', [LikeController::class, 'dislikeComment'])->name('comments.dislike');
 });
+    // Route::post('/comments/{id}/like', [App\Http\Controllers\CommentController::class, 'like'])->name('comments.like');
+Route::post('/comments/{id}/like', [App\Http\Controllers\CommentController::class, 'like'])
+    ->name('comments.like')
+    ->middleware('auth');
+
 
 
 // ✅ Redirect root "/" to dashboard
@@ -141,7 +166,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::post('/ckeditor-upload', [App\Http\Controllers\UploadController::class, 'store'])->name('ckeditor.upload');
-
+Route::get('/users/{user}/profile', [UserController::class, 'profile'])->name('users.profile');
+// Route::resource('users', UserController::class);
 /*
 |--------------------------------------------------------------------------
 | Auth Routes (Laravel Breeze/Fortify/Auth)

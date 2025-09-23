@@ -3,6 +3,7 @@
 @section('title', 'Edit Profile')
 
 @section('content')
+
 <div class="container py-5">
 
     <a href="{{ route('users.show', $user) }}" class="btn btn-outline-secondary rounded-pill mb-4 d-inline-flex align-items-center">

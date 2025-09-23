@@ -9,37 +9,120 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\NewCommentNotification;
 use App\Mail\ReplyNotification;
+use Illuminate\Support\Facades\Log; 
+use App\Mail\CommentLikedNotification;
+
+// use App\Mail\NewCommentNotification;/
+// use App\Mail\ReplyNotification;
+// use Illuminate\Support\Facades\Mail;
+
 
 class CommentController extends Controller
 {
-    public function store(Request $request, Post $post)
+//     public function store(Request $request, Post $post)
+// {
+//     $request->validate([
+//         'body' => 'required|string',
+//     ]);
+
+//     $comment = $post->comments()->create([
+//         'body' => $request->body,
+//         'user_id' => auth()->id(),
+//         'parent_comment_id' => $request->parent_comment_id,
+//         'status' => 'pending',
+//     ]);
+
+//     // Notify post author if new comment
+//     if (!$request->parent_comment_id && $post->user_id != auth()->id()) {
+//         Mail::to($post->user->email)->send(new NewCommentNotification($post, $comment));
+//     }
+
+//     // Notify parent comment author if reply
+//     if ($request->parent_comment_id) {
+//         $parentComment = Comment::find($request->parent_comment_id);
+//         if ($parentComment && $parentComment->user_id != auth()->id()) {
+//             Mail::to($parentComment->user->email)->send(new ReplyNotification($comment, $parentComment));
+//         }
+//     }
+
+//     return back()->with('success', 'Comment added successfully!');
+// }
+
+
+// use Illuminate\Support\Facades\Log;
+
+
+
+public function like($id)
 {
-    $request->validate([
-        'body' => 'required|string',
-    ]);
+    $comment = Comment::findOrFail($id);
+    $user = auth()->user();
 
-    $comment = $post->comments()->create([
-        'body' => $request->body,
-        'user_id' => auth()->id(),
-        'parent_comment_id' => $request->parent_comment_id,
-        'status' => 'pending',
-    ]);
+    // Toggle like/unlike
+    if ($comment->likes()->where('user_id', $user->id)->exists()) {
+        $comment->likes()->detach($user->id);
+        return back()->with('success', '👎 You unliked the comment');
+    } else {
+        $comment->likes()->attach($user->id);
 
-    // Notify post author if new comment
-    if (!$request->parent_comment_id && $post->user_id != auth()->id()) {
-        Mail::to($post->user->email)->send(new NewCommentNotification($post, $comment));
-    }
-
-    // Notify parent comment author if reply
-    if ($request->parent_comment_id) {
-        $parentComment = Comment::find($request->parent_comment_id);
-        if ($parentComment && $parentComment->user_id != auth()->id()) {
-            Mail::to($parentComment->user->email)->send(new ReplyNotification($comment, $parentComment));
+        // ✅ Send email notification to comment author
+        if ($comment->user_id !== $user->id && $comment->user && $comment->user->email) {
+            Mail::to($comment->user->email)
+                ->send(new CommentLikedNotification($comment, $user));
         }
+
+        return back()->with('success', '👍 You liked the comment');
+    }
+}
+
+
+public function store(Request $request, Post $post)
+{
+    // Validate input, including optional parent_comment_id for replies
+    $request->validate([
+        'body' => 'required|string|max:1000',
+        'parent_comment_id' => 'nullable|exists:comments,id',
+    ]);
+
+    // Create new comment (or reply)
+    $comment = new Comment();
+    $comment->body = $request->body;
+    $comment->user_id = Auth::id();
+    $comment->post_id = $post->id;
+    $comment->parent_comment_id = $request->parent_comment_id; // Key: stores parent comment ID for replies
+    $comment->save();
+
+    // Debug logs
+    Log::info('New comment created', [
+        'comment_id' => $comment->id,
+        'post_id' => $post->id,
+        'parent_comment_id' => $comment->parent_comment_id,
+    ]);
+
+    // Send email notification to post author
+    try {
+        if ($post->user && $post->user->email) {
+            Mail::to($post->user->email)->send(new NewCommentNotification($post, $comment));
+            Log::info('Email sent to post author', [
+                'to' => $post->user->email
+            ]);
+        } else {
+            Log::warning('Post has no user, skipping email');
+        }
+    } catch (\Exception $e) {
+        Log::error('Mail sending failed', [
+            'error' => $e->getMessage()
+        ]);
     }
 
-    return back()->with('success', 'Comment added successfully!');
+    return redirect()->back()->with('success', 'Comment added successfully!');
 }
+
+
+
+
+
+
 
     // Report inappropriate comment
     public function report(Comment $comment)

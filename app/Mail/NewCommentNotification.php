@@ -23,7 +23,8 @@ class NewCommentNotification extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.comments.new')
+        return $this->subject('💬 New Comment on Your Post')
+                    ->markdown('emails.comments.new')
                     ->with([
                         'post' => $this->post,
                         'comment' => $this->comment,

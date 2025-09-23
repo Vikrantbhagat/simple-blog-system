@@ -9,12 +9,14 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
+// database/migrations/xxxx_xx_xx_add_category_to_posts.php
 public function up()
 {
     Schema::table('posts', function (Blueprint $table) {
-        $table->string('category')->nullable()->after('body');
+        $table->string('category')->after('title');
     });
 }
+
 
 
     /**

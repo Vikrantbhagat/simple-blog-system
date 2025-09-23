@@ -11,8 +11,8 @@ class ReplyNotification extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $comment;
     public $reply;
+    public $comment;
 
     public function __construct(Comment $reply, Comment $comment)
     {
@@ -22,7 +22,8 @@ class ReplyNotification extends Mailable
 
     public function build()
     {
-        return $this->markdown('emails.comments.reply')
+        return $this->subject('↩️ Someone Replied to Your Comment')
+                    ->markdown('emails.comments.reply')
                     ->with([
                         'reply' => $this->reply,
                         'comment' => $this->comment,

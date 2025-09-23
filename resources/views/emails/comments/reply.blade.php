@@ -1,17 +1,16 @@
 @component('mail::message')
-# Someone Replied to Your Comment 💬
+# ↩️ New Reply to Your Comment
 
-Hi {{ $comment->user->name }},
+**{{ $reply->user->name }}** replied to your comment:
 
-{{ $reply->user->name }} replied to your comment:
+> {{ $reply->body }}
 
-**Reply:**  
-"{{ $reply->body }}"
+On the post: **{{ $comment->post->title }}**
 
-@component('mail::button', ['url' => route('posts.show', $comment->post->id)])
+@component('mail::button', ['url' => route('posts.show', $comment->post)])
 View Discussion
 @endcomponent
 
-Thanks,  
+Thanks,<br>
 {{ config('app.name') }}
 @endcomponent

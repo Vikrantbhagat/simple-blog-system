@@ -13,13 +13,14 @@ use Illuminate\Support\Facades\Storage;
 class UserController extends Controller
 {
     // Show User Profile
-    public function show(User $user)
-    {
-        $posts = $user->posts()->latest()->paginate(5);
-        $commentsCount = $user->comments()->count();
+ public function profile(User $user)
+{
+    $posts = $user->posts()->latest()->paginate(6);
+    $commentsCount = $user->comments()->count();
 
-        return view('users.show', compact('user', 'posts', 'commentsCount'));
-    }
+    return view('users.profile', compact('user', 'posts', 'commentsCount'));
+}
+
 
     // Edit Profile Form
     public function edit(User $user)
@@ -71,4 +72,16 @@ class UserController extends Controller
 
     return view('users.activity', compact('user', 'posts', 'comments', 'likes'));
 }
+
+
+// app/Http/Controllers/UserController.php
+
+public function show(User $user)
+{
+    $posts = $user->posts()->latest()->paginate(6);
+    $commentsCount = $user->comments()->count();
+
+    return view('users.profile', compact('user', 'posts', 'commentsCount'));
+}
+
 }

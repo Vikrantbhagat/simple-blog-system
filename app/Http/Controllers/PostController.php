@@ -9,17 +9,28 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\NewPostNotification;
+// use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
+// use App\Mail\NewPostNotification;
+
+
 
 class PostController extends Controller
 {
-    public function index()
-    {
-        $posts = Post::where('user_id', Auth::id())
-                     ->orderBy('created_at', 'desc')
-                     ->paginate(5);
+public function index()
+{
+    // Get all posts of the logged-in user
+    $posts = Post::where('user_id', auth()->id())
+        ->orderBy('created_at', 'desc')
+        ->paginate(5);
 
-        return view('dashboard', compact('posts'));
-    }
+    // Get all unique categories and tags from posts
+    $categories = Post::select('category')->distinct()->pluck('category');
+    $tags = Post::select('tags')->distinct()->pluck('tags');
+
+    return view('dashboard', compact('posts', 'categories', 'tags'));
+}
+
 
     public function create()
     {
@@ -46,15 +57,16 @@ class PostController extends Controller
             'user_id'  => auth()->id(),
             'views'    => 0,
         ]);
+    // Send notification to admin (or all users)
+    try {
+        $adminEmail = "admin@example.com"; // change to real admin email
+        Mail::to($adminEmail)->send(new NewPostNotification($post));
+        Log::info("New post notification sent", ['post_id' => $post->id]);
+    } catch (\Exception $e) {
+        Log::error("Failed to send new post notification", ['error' => $e->getMessage()]);
+    }
 
-      // ✅ Notify all subscribed users (send immediately, no queue needed)
-$subscribers = User::where('is_subscribed', true)->get();
-foreach ($subscribers as $user) {
-    Mail::to($user->email)->send(new NewPostNotification($post, $user));
-}
-
-
-        return redirect()->route('posts.show', $post)->with('success', 'Post created successfully!');
+    return redirect()->route('posts.index')->with('success', 'Post created successfully!');
     }
 
    // ✅ PostController.php
@@ -119,7 +131,8 @@ public function show(Post $post)
             'status'   => $request->status,
         ]);
 
-        return redirect()->route('posts.index')->with('success', 'Post updated successfully!');
+return redirect()->route('users.profile', $post->user->id)
+                 ->with('success', 'Post updated successfully!');
     }
 
     public function destroy(Post $post)
@@ -130,7 +143,8 @@ public function show(Post $post)
         }
 
         $post->delete();
-        return redirect()->route('dashboard')->with('success', '✅ Post deleted successfully.');
+return redirect()->route('users.profile', $post->user->id)
+                 ->with('success', 'Post deleted successfully!');
     }
 
     // ===================== API Methods =====================

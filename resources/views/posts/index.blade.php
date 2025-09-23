@@ -3,6 +3,7 @@
 @section('title', 'All Posts')
 
 @section('content')
+
 <div class="container py-5">
 
     {{-- Page Header --}}

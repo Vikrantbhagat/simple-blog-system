@@ -21,10 +21,9 @@ class User extends Authenticatable
     ];
 
 
-
 public function posts()
 {
-    return $this->hasMany(\App\Models\Post::class);
+    return $this->hasMany(Post::class);
 }
 
 
@@ -34,13 +33,19 @@ public function comments()
     return $this->hasMany(Comment::class);
 }
 
-public function likes() {
-    return $this->hasMany(Like::class);
+public function likes()
+{
+    return $this->belongsToMany(Post::class, 'likes');
 }
-
 
     public function isAdmin()
     {
         return $this->role === 'admin';
     }
+
+    public function likedComments()
+{
+    return $this->belongsToMany(Comment::class, 'comment_likes')->withTimestamps();
+}
+
 }

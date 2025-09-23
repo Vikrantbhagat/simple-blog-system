@@ -3,6 +3,7 @@
 @section('title', 'My Activity')
 
 @section('content')
+
 <div class="container py-5">
 
     {{-- Page Header --}}

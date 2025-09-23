@@ -9,15 +9,16 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-  public function up()
+public function up()
 {
-    Schema::create('likes', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade');
-        $table->foreignId('post_id')->constrained()->onDelete('cascade');
-        $table->timestamps();
-    });
+Schema::create('likes', function (Blueprint $table) {
+    $table->id();
+    $table->foreignId('user_id')->constrained()->onDelete('cascade');
+    $table->foreignId('post_id')->constrained()->onDelete('cascade');
+    $table->timestamps();
+});
 }
+
 
 
     /**

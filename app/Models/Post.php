@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Like;
+
 
 class Post extends Model
 {
@@ -19,29 +21,42 @@ class Post extends Model
         'views', // ✅ Added views here
     ];
 
-    public function user()
-    {
-        return $this->belongsTo(\App\Models\User::class);
-    }
+public function user()
+{
+    return $this->belongsTo(User::class);
+}
 
-    public function comments()
-    {
-        return $this->hasMany(\App\Models\Comment::class);
-    }
+
+    // public function comments()
+    // {
+    //     return $this->hasMany(\App\Models\Comment::class);
+    // }
 
     // ✅ Post Like/Dislike Relations
-    public function likes()
-    {
-        return $this->hasMany(PostLike::class);
-    }
+public function likes()
+{
+    return $this->hasMany(Like::class);
+}
 
-    public function likesCount()
-    {
-        return $this->likes()->where('is_like', true)->count();
-    }
+public function likesCount()
+{
+    return $this->likes()->where('is_like', 1)->count();
+}
 
-    public function dislikesCount()
-    {
-        return $this->likes()->where('is_like', false)->count();
-    }
+public function dislikesCount()
+{
+    return $this->likes()->where('is_like', 0)->count();
+}
+
+public function comments()
+{
+    return $this->hasMany(Comment::class);
+}
+
+public function category()
+{
+    return $this->belongsTo(Category::class);
+}
+
+
 }

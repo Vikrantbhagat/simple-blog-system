@@ -1,15 +1,8 @@
 @component('mail::message')
-# New Post Published 🚀
+# New Post Published
 
-Hi {{ $user->name }},
+A new post has been published!
 
-A new post has been published:  
-**"{{ $post->title }}"**
-
-@component('mail::button', ['url' => route('posts.show', $post->id)])
-Read Now
-@endcomponent
-
-Thanks for subscribing!  
+Thanks,<br>
 {{ config('app.name') }}
 @endcomponent

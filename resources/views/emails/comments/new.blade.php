@@ -1,11 +1,9 @@
 @component('mail::message')
-# New Comment on Your Post 🎉
+# New Comment on Your Post
 
-Hi {{ $post->user->name }},
+Hello {{ $post->user->name }},
 
-{{ $comment->user->name }} commented on your post: **"{{ $post->title }}"**.
-
-**Comment:**  
+{{ $comment->user->name }} just commented on your post:  
 "{{ $comment->body }}"
 
 @component('mail::button', ['url' => route('posts.show', $post->id)])
